@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Quiz Informática - Sorteo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Poppins',sans-serif;min-height:100vh;overflow-x:hidden;
+            background:linear-gradient(135deg,#667eea 0%,#764ba2 25%,#f093fb 50%,#f5576c 75%,#4facfe 100%);
+            background-size:400% 400%;animation:gradientShift 8s ease infinite}
+        @keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+        .particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+        .particle{position:absolute;border-radius:50%;animation:floatUp linear infinite;opacity:.6}
+        @keyframes floatUp{0%{transform:translateY(100vh) rotate(0) scale(0);opacity:0}10%{opacity:.6}90%{opacity:.6}100%{transform:translateY(-10vh) rotate(720deg) scale(1);opacity:0}}
+        .stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+        .star{position:absolute;font-size:20px;animation:twinkle 2s ease-in-out infinite}
+        @keyframes twinkle{0%,100%{opacity:.3;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(180deg)}}
+        .container{position:relative;z-index:10;max-width:750px;margin:0 auto;padding:20px;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+        .screen{display:none;width:100%;animation:slideIn .6s cubic-bezier(.175,.885,.32,1.275)}
+        .screen.active{display:block}
+        @keyframes slideIn{from{opacity:0;transform:translateY(40px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+        .card{background:rgba(255,255,255,.15);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+            border:1px solid rgba(255,255,255,.3);border-radius:24px;padding:40px 35px;
+            box-shadow:0 25px 60px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.3);
+            text-align:center;position:relative;overflow:hidden}
+        .card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+            background:radial-gradient(circle,rgba(255,255,255,.1) 0%,transparent 60%);animation:shimmer 4s linear infinite}
+        @keyframes shimmer{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+        .card-content{position:relative;z-index:2}
+        .logo-icon{font-size:80px;margin-bottom:15px;animation:bounce 2s ease-in-out infinite;display:inline-block}
+        @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+        .card h1{color:#fff;font-size:2.2em;font-weight:800;text-shadow:2px 4px 10px rgba(0,0,0,.3);margin-bottom:10px;line-height:1.2}
+        .card h2{color:#fff;font-size:1.6em;font-weight:700;text-shadow:2px 3px 8px rgba(0,0,0,.3);margin-bottom:10px}
+        .card p{color:rgba(255,255,255,.9);font-size:1.05em;line-height:1.6;margin-bottom:25px}
+        .subtitle{background:linear-gradient(135deg,#FFD700,#FF6B6B,#FF69B4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:700;font-size:1.1em!important}
+        .btn{display:inline-block;padding:16px 45px;border:none;border-radius:50px;font-family:'Poppins',sans-serif;
+            font-size:1.15em;font-weight:700;cursor:pointer;transition:all .3s cubic-bezier(.175,.885,.32,1.275);
+            text-transform:uppercase;letter-spacing:1.5px;position:relative;overflow:hidden;text-decoration:none}
+        .btn-primary{background:linear-gradient(135deg,#FF6B6B,#FF8E53,#FFD93D);color:#fff;box-shadow:0 8px 30px rgba(255,107,107,.5)}
+        .btn-primary:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 15px 40px rgba(255,107,107,.6)}
+        .btn-success{background:linear-gradient(135deg,#11998e,#38ef7d);color:#fff;box-shadow:0 8px 30px rgba(56,239,125,.5)}
+        .btn-success:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 15px 40px rgba(56,239,125,.6)}
+        .btn-info{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;box-shadow:0 8px 30px rgba(102,126,234,.5)}
+        .btn-info:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 15px 40px rgba(102,126,234,.6)}
+        .btn-warning{background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;box-shadow:0 8px 30px rgba(245,87,108,.5)}
+        .btn-warning:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 15px 40px rgba(245,87,108,.6)}
+        .btn-danger{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;box-shadow:0 8px 30px rgba(231,76,60,.5)}
+        .btn-danger:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 15px 40px rgba(231,76,60,.6)}
+        .progress-container{width:100%;margin-bottom:25px}
+        .progress-bar{width:100%;height:12px;background:rgba(255,255,255,.2);border-radius:10px;overflow:hidden}
+        .progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#FFD93D,#FF6B6B,#f093fb);
+            background-size:200% 100%;animation:progressGradient 2s linear infinite;transition:width .5s cubic-bezier(.175,.885,.32,1.275)}
+        @keyframes progressGradient{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+        .progress-text{color:rgba(255,255,255,.8);font-size:.85em;font-weight:600;margin-top:8px}
+        .question-number{display:inline-block;background:linear-gradient(135deg,#FFD93D,#FF6B6B);color:#fff;
+            font-weight:800;font-size:.85em;padding:6px 18px;border-radius:50px;margin-bottom:18px;text-transform:uppercase;letter-spacing:1px}
+        .question-text{color:#fff;font-size:1.25em;font-weight:600;line-height:1.5;margin-bottom:25px;text-shadow:1px 2px 5px rgba(0,0,0,.2)}
+        .options{display:flex;flex-direction:column;gap:12px}
+        .option-btn{display:flex;align-items:center;width:100%;padding:16px 22px;background:rgba(255,255,255,.12);
+            backdrop-filter:blur(10px);border:2px solid rgba(255,255,255,.25);border-radius:16px;color:#fff;
+            font-family:'Poppins',sans-serif;font-size:1em;font-weight:500;cursor:pointer;transition:all .3s ease;text-align:left}
+        .option-btn:hover{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.5);transform:translateX(8px);box-shadow:0 5px 20px rgba(0,0,0,.2)}
+        .option-btn .option-letter{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;
+            background:rgba(255,255,255,.2);border-radius:12px;margin-right:15px;font-weight:700;font-size:.95em;transition:all .3s ease}
+        .option-btn:hover .option-letter{background:rgba(255,255,255,.35)}
+        .option-btn.correct{background:rgba(46,213,115,.4)!important;border-color:#2ed573!important;animation:correctPulse .5s ease}
+        .option-btn.correct .option-letter{background:#2ed573}
+        @keyframes correctPulse{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+        .option-btn.incorrect{background:rgba(255,71,87,.4)!important;border-color:#ff4757!important;animation:shake .5s ease}
+        .option-btn.incorrect .option-letter{background:#ff4757}
+        @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-10px)}80%{transform:translateX(10px)}}
+        .option-btn.disabled{pointer-events:none;opacity:.6}
+        .feedback{margin-top:20px;padding:15px 20px;border-radius:14px;font-weight:600;font-size:1em;animation:slideIn .4s ease}
+        .feedback.correct{background:rgba(46,213,115,.3);border:1px solid rgba(46,213,115,.5);color:#c8ffc8}
+        .feedback.incorrect{background:rgba(255,71,87,.3);border:1px solid rgba(255,71,87,.5);color:#ffc8c8}
+        .form-group{margin-bottom:20px;text-align:left}
+        .form-group label{display:block;color:rgba(255,255,255,.9);font-weight:600;margin-bottom:8px;font-size:.95em}
+        .form-group label .label-icon{margin-right:8px}
+        .form-input{width:100%;padding:14px 20px;background:rgba(255,255,255,.15);backdrop-filter:blur(10px);
+            border:2px solid rgba(255,255,255,.25);border-radius:14px;color:#fff;font-family:'Poppins',sans-serif;
+            font-size:1em;font-weight:500;transition:all .3s ease;outline:none}
+        .form-input::placeholder{color:rgba(255,255,255,.5)}
+        .form-input:focus{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.2);box-shadow:0 0 20px rgba(255,255,255,.15)}
+        .form-error{color:#ff6b6b;font-size:.82em;font-weight:500;margin-top:5px;display:none}
+        .form-error.show{display:block;animation:slideIn .3s ease}
+        .success-animation{font-size:100px;margin-bottom:15px;animation:successBounce 1s ease-in-out infinite;display:inline-block}
+        @keyframes successBounce{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.2) rotate(-5deg)}50%{transform:scale(1) rotate(0)}75%{transform:scale(1.2) rotate(5deg)}}
+        .confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:100;overflow:hidden}
+        .confetti-piece{position:absolute;top:-20px;animation:confettiFall linear forwards}
+        @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+        .participants-list{max-height:350px;overflow-y:auto;margin-top:20px;border-radius:14px;background:rgba(255,255,255,.1)}
+        .participants-list::-webkit-scrollbar{width:8px}
+        .participants-list::-webkit-scrollbar-track{background:rgba(255,255,255,.1);border-radius:10px}
+        .participants-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:10px}
+        .participant-item{display:flex;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.1);color:#fff;animation:slideIn .3s ease}
+        .participant-item:last-child{border-bottom:none}
+        .participant-item .p-number{min-width:35px;height:35px;background:linear-gradient(135deg,#FFD93D,#FF6B6B);
+            border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em;margin-right:12px}
+        .participant-item .p-info{flex:1}
+        .participant-item .p-name{font-weight:600;font-size:.95em}
+        .participant-item .p-phone{font-size:.82em;opacity:.7}
+        .participant-item .p-date{font-size:.75em;opacity:.5}
+        .no-participants{padding:30px;color:rgba(255,255,255,.5);font-style:italic}
+        .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+        .btn-small{padding:10px 25px;font-size:.9em}
+        .deco-circle{position:fixed;border-radius:50%;opacity:.1;z-index:0}
+        .deco-1{width:300px;height:300px;background:#FFD93D;top:-100px;right:-100px;animation:float1 6s ease-in-out infinite}
+        .deco-2{width:200px;height:200px;background:#f093fb;bottom:-50px;left:-50px;animation:float2 8s ease-in-out infinite}
+        .deco-3{width:150px;height:150px;background:#4facfe;top:50%;left:10%;animation:float3 7s ease-in-out infinite}
+        @keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,30px)}}
+        @keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-20px)}}
+        @keyframes float3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(15px,-15px) scale(1.1)}}
+        .highlight-text{background:linear-gradient(135deg,#FFD93D,#FF6B6B);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:800}
+        .divider{width:60px;height:4px;background:linear-gradient(90deg,#FFD93D,#FF6B6B);border-radius:2px;margin:15px auto}
+        .features-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+        .feature-item{background:rgba(255,255,255,.1);border-radius:14px;padding:15px 10px;text-align:center;border:1px solid rgba(255,255,255,.15)}
+        .feature-item .feature-icon{font-size:28px;margin-bottom:5px}
+        .feature-item .feature-text{color:rgba(255,255,255,.85);font-size:.8em;font-weight:500}
+        .trophy-container{position:relative;display:inline-block}
+        .trophy-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:120px;height:120px;
+            background:radial-gradient(circle,rgba(255,217,61,.5),transparent);border-radius:50%;animation:glowPulse 2s ease-in-out infinite}
+        @keyframes glowPulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.5}50%{transform:translate(-50%,-50%) scale(1.3);opacity:1}}
+        .loading-spinner{display:inline-block;width:40px;height:40px;border:4px solid rgba(255,255,255,.3);
+            border-top:4px solid #FFD93D;border-radius:50%;animation:spin 1s linear infinite;margin:20px auto}
+        @keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+        .db-status{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);padding:5px 14px;
+            border-radius:50px;font-size:.75em;color:rgba(255,255,255,.7);margin-top:10px}
+        .db-status .dot{width:8px;height:8px;border-radius:50%;background:#38ef7d;animation:pulseDot 2s infinite}
+        .db-status .dot.offline{background:#ff4757}
+        @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.4}}
+        @media(max-width:600px){.container{padding:15px}.card{padding:25px 20px;border-radius:20px}
+            .card h1{font-size:1.6em}.card h2{font-size:1.3em}.question-text{font-size:1.05em}
+            .logo-icon{font-size:60px}.success-animation{font-size:70px}.btn{padding:14px 35px;font-size:1em}
+            .features-grid{grid-template-columns:1fr}.options-grid{grid-template-columns:1fr!important}}
+        .refresh-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);padding:4px 12px;
+            border-radius:50px;font-size:.75em;color:#FFD93D;margin-bottom:10px}
+
+        /* ===== PASSWORD SCREEN STYLES ===== */
+        .lock-icon{font-size:70px;margin-bottom:10px;animation:bounce 2s ease-in-out infinite;display:inline-block}
+        .password-input-wrapper{position:relative;max-width:350px;margin:0 auto 15px auto}
+        .password-input-wrapper .form-input{padding-right:50px;text-align:center;font-size:1.1em;letter-spacing:3px}
+        .toggle-password{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;
+            border:none;color:rgba(255,255,255,.6);font-size:1.3em;cursor:pointer;padding:5px;transition:all .3s ease}
+        .toggle-password:hover{color:rgba(255,255,255,1)}
+        .password-error{color:#ff6b6b;font-size:.9em;font-weight:600;margin-top:10px;animation:shake .5s ease;display:none}
+        .password-error.show{display:block}
+        .attempts-warning{color:#FFD93D;font-size:.85em;margin-top:8px;font-weight:500}
+        .hint-box{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 18px;margin-top:15px;
+            border:1px solid rgba(255,255,255,.1)}
+        .hint-box p{color:rgba(255,255,255,.6);font-size:.82em;margin:0}
+
+        /* ===== 🎛️ ADMIN PANEL OPTIONS GRID ===== */
+        .admin-welcome{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:5px}
+        .admin-welcome .admin-avatar{font-size:45px;animation:bounce 2s ease-in-out infinite}
+        .auth-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(56,239,125,.15);
+            border:1px solid rgba(56,239,125,.3);border-radius:50px;padding:6px 18px;margin:8px auto 15px}
+        .auth-badge .check{font-size:1.2em}
+        .auth-badge span{color:#38ef7d;font-weight:600;font-size:.88em}
+
+        .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+
+        .option-card{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);
+            border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:22px 15px;
+            cursor:pointer;transition:all .35s cubic-bezier(.175,.885,.32,1.275);
+            text-align:center;position:relative;overflow:hidden}
+        .option-card::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+            background:linear-gradient(135deg,transparent,rgba(255,255,255,.05));opacity:0;transition:opacity .3s ease}
+        .option-card:hover::before{opacity:1}
+        .option-card:hover{transform:translateY(-6px) scale(1.03);border-color:rgba(255,255,255,.4);
+            box-shadow:0 15px 40px rgba(0,0,0,.25)}
+        .option-card:active{transform:translateY(0) scale(.97)}
+
+        .option-card .card-icon{font-size:42px;margin-bottom:10px;display:block;transition:transform .3s ease}
+        .option-card:hover .card-icon{transform:scale(1.15) rotate(-5deg)}
+        .option-card .card-title{color:#fff;font-size:.95em;font-weight:700;margin-bottom:5px}
+        .option-card .card-desc{color:rgba(255,255,255,.6);font-size:.75em;line-height:1.4}
+        .option-card .card-badge{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:20px;
+            font-size:.65em;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+
+        /* Colores por tipo de tarjeta */
+        .option-card.list-card:hover{border-color:rgba(102,126,234,.6)}
+        .option-card.list-card .card-badge{background:rgba(102,126,234,.2);color:#8fa4f0}
+
+        .option-card.search-card:hover{border-color:rgba(56,239,125,.6)}
+        .option-card.search-card .card-badge{background:rgba(56,239,125,.2);color:#38ef7d}
+
+        .option-card.stats-card:hover{border-color:rgba(255,217,61,.6)}
+        .option-card.stats-card .card-badge{background:rgba(255,217,61,.2);color:#FFD93D}
+
+        .option-card.export-card:hover{border-color:rgba(79,172,254,.6)}
+        .option-card.export-card .card-badge{background:rgba(79,172,254,.2);color:#4facfe}
+
+        .option-card.copy-card:hover{border-color:rgba(240,147,251,.6)}
+        .option-card.copy-card .card-badge{background:rgba(240,147,251,.2);color:#f093fb}
+
+        .option-card.delete-card:hover{border-color:rgba(255,71,87,.6)}
+        .option-card.delete-card .card-badge{background:rgba(255,71,87,.2);color:#ff4757}
+
+        /* Sub-screens */
+        .sub-screen{display:none;width:100%;animation:slideIn .5s cubic-bezier(.175,.885,.32,1.275)}
+        .sub-screen.active{display:block}
+
+        .back-btn{display:inline-flex;align-items:center;gap:8px;color:rgba(255,255,255,.8);
+            font-weight:600;font-size:.95em;cursor:pointer;padding:10px 20px;border-radius:50px;
+            background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+            transition:all .3s ease;margin-bottom:15px}
+        .back-btn:hover{background:rgba(255,255,255,.2);transform:translateX(-5px)}
+
+        .search-wrapper{position:relative;margin-bottom:15px}
+        .search-wrapper .form-input{padding-left:45px;text-align:left}
+        .search-wrapper .search-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:1.1em}
+
+        .stats-container{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+        .stat-box{background:rgba(255,255,255,.1);border-radius:16px;padding:20px 15px;text-align:center;
+            border:1px solid rgba(255,255,255,.15)}
+        .stat-box .stat-number{font-size:2.5em;font-weight:900;color:#fff;line-height:1}
+        .stat-box .stat-label{color:rgba(255,255,255,.6);font-size:.8em;margin-top:5px}
+        .stat-box .stat-icon{font-size:30px;margin-bottom:8px}
+
+        .stat-box.highlight{background:linear-gradient(135deg,rgba(255,217,61,.2),rgba(255,107,107,.2));
+            border-color:rgba(255,217,61,.3)}
+
+        @media(max-width:500px){.stats-container{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+
+    <div class="deco-circle deco-1"></div>
+    <div class="deco-circle deco-2"></div>
+    <div class="deco-circle deco-3"></div>
+    <div class="particles" id="particles"></div>
+    <div class="stars" id="stars"></div>
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <div class="container">
+
+        <!-- ==================== WELCOME ==================== -->
+        <div class="screen active" id="welcomeScreen">
+            <div class="card">
+                <div class="card-content">
+                    <div class="logo-icon">🖥️</div>
+                    <h1>Quiz de Informática Básica</h1>
+                    <div class="divider"></div>
+                    <p class="subtitle">¡Demuestra tus conocimientos y gana premios!</p>
+                    <p>Responde correctamente <strong>2 preguntas al azar</strong> para participar en el sorteo final de premios 🎁</p>
+                    <div class="features-grid">
+                        <div class="feature-item"><div class="feature-icon">❓</div><div class="feature-text">2 Preguntas al azar</div></div>
+                        <div class="feature-item"><div class="feature-icon">✅</div><div class="feature-text">Responde ambas bien</div></div>
+                        <div class="feature-item"><div class="feature-icon">📝</div><div class="feature-text">Registra tus datos</div></div>
+                        <div class="feature-item"><div class="feature-icon">🏆</div><div class="feature-text">¡Participa en sorteo!</div></div>
+                    </div>
+                    <button class="btn btn-primary" onclick="startQuiz()">🚀 ¡Comenzar Quiz!</button>
+                    <br>
+                    <div class="db-status"><span class="dot" id="dbDot"></span><span id="dbStatusText">Conectando...</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== QUESTION ==================== -->
+        <div class="screen" id="questionScreen">
+            <div class="card">
+                <div class="card-content">
+                    <div class="progress-container">
+                        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+                        <div class="progress-text" id="progressText">Pregunta 1 de 2</div>
+                    </div>
+                    <div class="question-number" id="questionNumber">Pregunta 1</div>
+                    <div class="question-text" id="questionText">¿Cargando pregunta...?</div>
+                    <div class="options" id="optionsContainer"></div>
+                    <div id="feedbackArea"></div>
+                    <div id="nextBtnArea" style="margin-top:20px;display:none">
+                        <button class="btn btn-success btn-small" id="nextBtn" onclick="nextQuestion()">Siguiente ➡️</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== RESULT ==================== -->
+        <div class="screen" id="resultScreen">
+            <div class="card">
+                <div class="card-content" id="resultContent"></div>
+            </div>
+        </div>
+
+        <!-- ==================== REGISTER ==================== -->
+        <div class="screen" id="registerScreen">
+            <div class="card">
+                <div class="card-content">
+                    <div class="success-animation">🏆</div>
+                    <h2>¡Felicidades! 🎉</h2>
+                    <div class="divider"></div>
+                    <p>Respondiste correctamente las 2 preguntas. Registra tus datos para participar en el <span class="highlight-text">Sorteo Final de Premios</span></p>
+                    <div class="form-group">
+                        <label><span class="label-icon">👤</span>Nombre completo</label>
+                        <input type="text" class="form-input" id="inputName" placeholder="Ej: María García López" maxlength="80">
+                        <div class="form-error" id="nameError">Por favor ingresa tu nombre completo (mín. 3 caracteres)</div>
+                    </div>
+                    <div class="form-group">
+                        <label><span class="label-icon">📱</span>Número de celular</label>
+                        <input type="tel" class="form-input" id="inputPhone" placeholder="Ej: 0991234567" maxlength="15">
+                        <div class="form-error" id="phoneError">Por favor ingresa un número de celular válido (7-15 dígitos)</div>
+                    </div>
+                    <button class="btn btn-success" onclick="registerParticipant()" id="registerBtn">
+                        ✅ ¡Registrarme para el Sorteo!
+                    </button>
+                    <div id="registerLoading" style="display:none"><div class="loading-spinner"></div><p style="color:rgba(255,255,255,.8);margin-top:10px">Guardando en la nube...</p></div>
+                    <div class="btn-row">
+                        <button class="btn btn-warning btn-small" onclick="requestPasswordAccess()">🔐 Panel Admin</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 🔒 PASSWORD SCREEN ==================== -->
+        <div class="screen" id="passwordScreen">
+            <div class="card">
+                <div class="card-content">
+                    <div class="lock-icon">🔐</div>
+                    <h2>Acceso Protegido</h2>
+                    <div class="divider"></div>
+                    <p>Ingresa la clave de administrador para acceder al panel de gestión de participantes</p>
+                    <div class="form-group" style="margin-bottom:15px">
+                        <label><span class="label-icon">🔑</span>Clave de acceso</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" class="form-input" id="inputPassword"
+                                   placeholder="Ingresa la clave..." maxlength="30"
+                                   onkeydown="if(event.key==='Enter')verifyPassword()">
+                            <button class="toggle-password" onclick="togglePasswordVisibility()" id="toggleBtn">👁️</button>
+                        </div>
+                        <div class="password-error" id="passwordError">❌ Clave incorrecta.</div>
+                        <div class="attempts-warning" id="attemptsWarning"></div>
+                    </div>
+                    <button class="btn btn-warning" onclick="verifyPassword()" id="verifyBtn">
+                        🔓 Ingresar
+                    </button>
+                    <div class="hint-box">
+                        <p>💡 Solo el administrador autorizado puede acceder al panel de gestión.</p>
+                    </div>
+                    <div class="btn-row" style="margin-top:15px">
+                        <button class="btn btn-primary btn-small" onclick="backToStart()">🏠 Volver al Inicio</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 🎛️ ADMIN DASHBOARD (Panel de Opciones) ==================== -->
+        <div class="screen" id="adminDashboard">
+            <div class="card">
+                <div class="card-content">
+                    <div class="admin-welcome">
+                        <span class="admin-avatar">🛡️</span>
+                    </div>
+                    <h2>Panel de Administración</h2>
+                    <div class="auth-badge">
+                        <span class="check">✅</span>
+                        <span>Acceso autorizado</span>
+                    </div>
+                    <div class="divider"></div>
+                    <p>Selecciona una opción para gestionar los participantes del sorteo</p>
+
+                    <!-- GRID DE OPCIONES -->
+                    <div class="options-grid">
+                        <!-- OPCIÓN 1: Ver Lista -->
+                        <div class="option-card list-card" onclick="showSubScreen('listView')">
+                            <span class="card-icon">📋</span>
+                            <div class="card-title">Ver Participantes</div>
+                            <div class="card-desc">Lista completa de todos los registrados</div>
+                            <span class="card-badge" id="badgeCount">0 registrados</span>
+                        </div>
+
+                        <!-- OPCIÓN 2: Buscar -->
+                        <div class="option-card search-card" onclick="showSubScreen('searchView')">
+                            <span class="card-icon">🔍</span>
+                            <div class="card-title">Buscar Participante</div>
+                            <div class="card-desc">Buscar por nombre o celular</div>
+                            <span class="card-badge">Búsqueda</span>
+                        </div>
+
+                        <!-- OPCIÓN 3: Estadísticas -->
+                        <div class="option-card stats-card" onclick="showSubScreen('statsView')">
+                            <span class="card-icon">📊</span>
+                            <div class="card-title">Estadísticas</div>
+                            <div class="card-desc">Resumen y datos del sorteo</div>
+                            <span class="card-badge">Dashboard</span>
+                        </div>
+
+                        <!-- OPCIÓN 4: Exportar CSV -->
+                        <div class="option-card export-card" onclick="exportCSV()">
+                            <span class="card-icon">📄</span>
+                            <div class="card-title">Exportar CSV</div>
+                            <div class="card-desc">Descargar lista en formato Excel</div>
+                            <span class="card-badge">Descargar</span>
+                        </div>
+
+                        <!-- OPCIÓN 5: Copiar Lista -->
+                        <div class="option-card copy-card" onclick="copyList()">
+                            <span class="card-icon">📋</span>
+                            <div class="card-title">Copiar Lista</div>
+                            <div class="card-desc">Copiar al portapapeles</div>
+                            <span class="card-badge">Copiar</span>
+                        </div>
+
+                        <!-- OPCIÓN 6: Borrar Todo -->
+                        <div class="option-card delete-card" onclick="clearAllData()">
+                            <span class="card-icon">🗑️</span>
+                            <div class="card-title">Borrar Todo</div>
+                            <div class="card-desc">Eliminar todos los registros</div>
+                            <span class="card-badge">Peligro</span>
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn btn-danger btn-small" onclick="logoutAdmin()">🔒 Cerrar Sesión</button>
+                        <button class="btn btn-primary btn-small" onclick="backToStart()">🏠 Inicio</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SUB-SCREEN: LISTA DE PARTICIPANTES ==================== -->
+        <div class="screen" id="listViewScreen">
+            <div class="card">
+                <div class="card-content">
+                    <div class="back-btn" onclick="showSubScreen('dashboard')">⬅️ Volver al Panel</div>
+                    <div class="refresh-badge">☁️ Base de datos en la nube</div>
+                    <h2>📋 Lista de Participantes</h2>
+                    <div class="divider"></div>
+                    <p id="participantCount">0 participantes registrados</p>
+                    <div style="text-align:center;margin-bottom:10px">
+                        <button class="btn btn-info btn-small" onclick="refreshParticipants()" id="refreshBtn">🔄 Actualizar</button>
+                    </div>
+                    <div id="loadingParticipants" style="display:none"><div class="loading-spinner"></div></div>
+                    <div class="participants-list" id="participantsList">
+                        <div class="no-participants">No hay participantes aún</div>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-danger btn-small" onclick="logoutAdmin()">🔒 Cerrar Sesión</button>
+                        <button class="btn btn-primary btn-small" onclick="showSubScreen('dashboard')">⬅️ Panel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SUB-SCREEN: BÚSQUEDA ==================== -->
+        <div class="screen" id="searchViewScreen">
+            <div class="card">
+                <div class="card-content">
+                    <div class="back-btn" onclick="showSubScreen('dashboard')">⬅️ Volver al Panel</div>
+                    <h2>🔍 Buscar Participante</h2>
+                    <div class="divider"></div>
+                    <p>Escribe un nombre o número de celular para buscar</p>
+
+                    <div class="search-wrapper">
+                        <span class="search-icon">🔎</span>
+                        <input type="text" class="form-input" id="searchInput" placeholder="Ej: María o 0991234567..."
+                               oninput="searchParticipant()" style="padding-left:45px">
+                    </div>
+
+                    <div id="searchResults" style="margin-top:15px">
+                        <div class="no-participants">Escribe para comenzar a buscar...</div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn btn-danger btn-small" onclick="logoutAdmin()">🔒 Cerrar Sesión</button>
+                        <button class="btn btn-primary btn-small" onclick="showSubScreen('dashboard')">⬅️ Panel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SUB-SCREEN: ESTADÍSTICAS ==================== -->
+        <div class="screen" id="statsViewScreen">
+            <div class="card">
+                <div class="card-content">
+                    <div class="back-btn" onclick="showSubScreen('dashboard')">⬅️ Volver al Panel</div>
+                    <h2>📊 Estadísticas del Sorteo</h2>
+                    <div class="divider"></div>
+
+                    <div class="stats-container" id="statsContainer">
+                        <div class="stat-box highlight">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-number" id="statTotal">0</div>
+                            <div class="stat-label">Total Participantes</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon">📅</div>
+                            <div class="stat-number" id="statToday">0</div>
+                            <div class="stat-label">Registrados Hoy</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon">☁️</div>
+                            <div class="stat-number" id="statCloud">0</div>
+                            <div class="stat-label">Desde la Nube</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon">💻</div>
+                            <div class="stat-number" id="statLocal">0</div>
+                            <div class="stat-label">Modo Local</div>
+                        </div>
+                    </div>
+
+                    <div id="statRecent" style="margin-top:15px">
+                        <h3 style="color:#FFD93D;font-size:1em;margin-bottom:10px">🕐 Últimos Registrados</h3>
+                        <div class="participants-list" id="statRecentList">
+                            <div class="no-participants">Sin registros aún</div>
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn btn-danger btn-small" onclick="logoutAdmin()">🔒 Cerrar Sesión</button>
+                        <button class="btn btn-primary btn-small" onclick="showSubScreen('dashboard')">⬅️ Panel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==================== FIREBASE SDK ==================== -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        // ============================================================
+        //  🔥 CONFIGURACIÓN DE FIREBASE - ¡CAMBIA ESTOS VALORES!
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "TU_API_KEY_AQUI",
+            authDomain: "TU_PROYECTO.firebaseapp.com",
+            projectId: "TU_PROJECT_ID",
+            storageBucket: "TU_PROYECTO.appspot.com",
+            messagingSenderId: "TU_SENDER_ID",
+            appId: "TU_APP_ID"
+        };
+
+        // ============================================================
+        //  🔑 CLAVE DE ADMINISTRADOR - ¡CÁMBIALA!
+        // ============================================================
+        const ADMIN_PASSWORD = "oim12345";
+
+        // ============================================================
+        //  FIREBASE
+        // ============================================================
+        let db = null;
+        let firebaseReady = false;
+        try {
+            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "TU_API_KEY_AQUI") {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                firebaseReady = true;
+                document.getElementById('dbDot').classList.remove('offline');
+                document.getElementById('dbStatusText').textContent = '☁️ Conectado a Firebase';
+            } else { throw new Error('No configurado'); }
+        } catch (e) {
+            document.getElementById('dbDot').classList.add('offline');
+            document.getElementById('dbStatusText').textContent = '⚠️ Modo local';
+        }
+
+        const DB = {
+            async save(data) {
+                if (firebaseReady) { await db.collection('participantes').add(data); }
+                else {
+                    const list = JSON.parse(localStorage.getItem('quizParticipants') || '[]');
+                    data.id = Date.now(); list.push(data);
+                    localStorage.setItem('quizParticipants', JSON.stringify(list));
+                }
+            },
+            async getAll() {
+                if (firebaseReady) {
+                    const snap = await db.collection('participantes').orderBy('timestamp', 'desc').get();
+                    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                }
+                return JSON.parse(localStorage.getItem('quizParticipants') || '[]');
+            },
+            async clearAll() {
+                if (firebaseReady) {
+                    const snap = await db.collection('participantes').get();
+                    const batch = db.batch();
+                    snap.docs.forEach(d => batch.delete(d.ref));
+                    await batch.commit();
+                } else { localStorage.removeItem('quizParticipants'); }
+            }
+        };
+
+        // ============================================================
+        //  PREGUNTAS
+        // ============================================================
+        const allQuestions = [
+            {question:"¿Qué significa CPU?",options:["Central Processing Unit","Computer Personal Unit","Central Program Utility","Core Processing Unit"],correct:0},
+            {question:"¿Cuál de los siguientes es un sistema operativo?",options:["Google Chrome","Microsoft Word","Windows 11","Adobe Photoshop"],correct:2},
+            {question:"¿Qué significa RAM en informática?",options:["Read Access Memory","Random Access Memory","Rapid Application Memory","Run Access Module"],correct:1},
+            {question:"¿Cuál es la función principal del disco duro?",options:["Procesar datos","Mostrar imágenes en pantalla","Almacenar datos de forma permanente","Conectar a Internet"],correct:2},
+            {question:"¿Qué es un navegador web?",options:["Un programa para editar fotos","Un programa para ver archivos PDF","Un programa para acceder a páginas web","Un tipo de antivirus"],correct:2},
+            {question:"¿Cuántos bits tiene un byte?",options:["4 bits","8 bits","16 bits","32 bits"],correct:1},
+            {question:"¿Qué significa HTML?",options:["HyperText Markup Language","High Tech Modern Language","Home Tool Markup Language","Hyper Transfer Main Link"],correct:0},
+            {question:"¿Cuál de estos dispositivos es de ENTRADA?",options:["Monitor","Impresora","Teclado","Altavoces"],correct:2},
+            {question:"¿Qué es un virus informático?",options:["Un componente de hardware","Un programa que daña o altera el funcionamiento del computador","Un tipo de memoria","Un sistema operativo gratuito"],correct:1},
+            {question:"¿Qué significa WiFi?",options:["Wireless Fidelity","Wide Fiber","Wireless File","Wide Frequency"],correct:0},
+            {question:"¿Cuál es la extensión de un archivo de Microsoft Word?",options:[".xlsx",".pptx",".docx",".pdf"],correct:2},
+            {question:"¿Qué es el software?",options:["Las partes físicas del computador","Los programas y aplicaciones del computador","Un tipo de cable de red","La marca del procesador"],correct:1},
+            {question:"¿Qué es Internet?",options:["Un programa de computadora","Una red mundial de computadoras interconectadas","Un tipo de memoria USB","Un sistema operativo"],correct:1},
+            {question:"¿Qué significa USB?",options:["Universal Serial Bus","United System Board","Universal Service Button","Unity Standard Band"],correct:0},
+            {question:"¿Cuál de estos es un motor de búsqueda?",options:["Microsoft Excel","Google","Paint","VLC Media Player"],correct:1},
+            {question:"¿Qué es un archivo PDF?",options:["Un archivo de video","Un archivo de imagen","Un documento portátil que mantiene su formato","Un archivo comprimido"],correct:2},
+            {question:"¿Qué dispositivo se usa para conectar una computadora a una red por cable?",options:["Tarjeta gráfica","Tarjeta de red (Ethernet)","Memoria RAM","Disco SSD"],correct:1},
+            {question:"¿Qué significa la sigla SO o OS?",options:["Sistema Operativo / Operating System","Solo Ordenador / Only Computer","Servidor Online / Online Server","Software Oficial / Official Software"],correct:0},
+            {question:"¿Cuál es la función del antivirus?",options:["Acelerar la computadora","Proteger contra software malicioso","Mejorar la calidad de imagen","Aumentar el almacenamiento"],correct:1},
+            {question:"¿Qué es un correo electrónico?",options:["Una carta enviada por correo postal","Un mensaje digital enviado a través de Internet","Un tipo de red social","Un programa de edición de texto"],correct:1}
+        ];
+
+        // ============================================================
+        //  ESTADO
+        // ============================================================
+        let selectedQuestions = [], currentQuestion = 0, correctAnswers = 0, answered = false;
+        let allParticipants = [];
+        let passwordAttempts = 0;
+        const MAX_ATTEMPTS = 5;
+        let isLockedOut = false, lockTimer = null;
+
+        // ============================================================
+        //  EFECTOS
+        // ============================================================
+        function createParticles(){
+            const c=document.getElementById('particles');
+            const colors=['#FFD93D','#FF6B6B','#f093fb','#4facfe','#38ef7d','#FF8E53'];
+            for(let i=0;i<25;i++){
+                const p=document.createElement('div');p.className='particle';
+                const s=Math.random()*15+5;p.style.width=s+'px';p.style.height=s+'px';
+                p.style.left=Math.random()*100+'%';p.style.background=colors[Math.floor(Math.random()*colors.length)];
+                p.style.animationDuration=(Math.random()*10+8)+'s';p.style.animationDelay=(Math.random()*10)+'s';
+                c.appendChild(p);
+            }
+        }
+        function createStars(){
+            const c=document.getElementById('stars');
+            const em=['✨','⭐','💫','🌟','⚡'];
+            for(let i=0;i<15;i++){
+                const s=document.createElement('div');s.className='star';
+                s.textContent=em[Math.floor(Math.random()*em.length)];
+                s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+                s.style.animationDelay=(Math.random()*3)+'s';s.style.fontSize=(Math.random()*15+12)+'px';
+                c.appendChild(s);
+            }
+        }
+        function launchConfetti(){
+            const c=document.getElementById('confettiContainer');c.innerHTML='';
+            const colors=['#FFD93D','#FF6B6B','#f093fb','#4facfe','#38ef7d','#FF8E53','#fff','#FF69B4'];
+            const shapes=['■','●','▲','★','♦','❤'];
+            for(let i=0;i<80;i++){
+                const p=document.createElement('div');p.className='confetti-piece';
+                p.textContent=shapes[Math.floor(Math.random()*shapes.length)];
+                p.style.left=Math.random()*100+'%';p.style.color=colors[Math.floor(Math.random()*colors.length)];
+                p.style.fontSize=(Math.random()*16+8)+'px';p.style.animationDuration=(Math.random()*2+2)+'s';
+                p.style.animationDelay=(Math.random()*1.5)+'s';c.appendChild(p);
+            }
+            setTimeout(()=>{c.innerHTML='';},5000);
+        }
+
+        // ============================================================
+        //  NAVEGACIÓN
+        // ============================================================
+        function showScreen(id){
+            document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+            const s=document.getElementById(id);s.classList.add('active');
+            s.style.animation='none';s.offsetHeight;s.style.animation='slideIn .6s cubic-bezier(.175,.885,.32,1.275)';
+        }
+
+        function backToStart(){showScreen('welcomeScreen')}
+
+        // ============================================================
+        //  🎛️ SISTEMA DE SUB-PANTALLAS DEL ADMIN
+        // ============================================================
+        function showSubScreen(view){
+            // Ocultar dashboard y todas las sub-screens
+            document.getElementById('adminDashboard').classList.remove('active');
+            document.getElementById('listViewScreen').classList.remove('active');
+            document.getElementById('searchViewScreen').classList.remove('active');
+            document.getElementById('statsViewScreen').classList.remove('active');
+
+            if(view === 'dashboard'){
+                // Mostrar el panel principal
+                document.getElementById('adminDashboard').classList.add('active');
+                document.getElementById('adminDashboard').style.animation='none';
+                document.getElementById('adminDashboard').offsetHeight;
+                document.getElementById('adminDashboard').style.animation='slideIn .5s cubic-bezier(.175,.885,.32,1.275)';
+                updateBadgeCount();
+            } else if(view === 'listView'){
+                document.getElementById('listViewScreen').classList.add('active');
+                document.getElementById('listViewScreen').style.animation='none';
+                document.getElementById('listViewScreen').offsetHeight;
+                document.getElementById('listViewScreen').style.animation='slideIn .5s cubic-bezier(.175,.885,.32,1.275)';
+                refreshParticipants();
+            } else if(view === 'searchView'){
+                document.getElementById('searchViewScreen').classList.add('active');
+                document.getElementById('searchViewScreen').style.animation='none';
+                document.getElementById('searchViewScreen').offsetHeight;
+                document.getElementById('searchViewScreen').style.animation='slideIn .5s cubic-bezier(.175,.885,.32,1.275)';
+                document.getElementById('searchInput').value = '';
+                document.getElementById('searchResults').innerHTML = '<div class="no-participants">Escribe para comenzar a buscar...</div>';
+                setTimeout(()=>document.getElementById('searchInput').focus(),600);
+            } else if(view === 'statsView'){
+                document.getElementById('statsViewScreen').classList.add('active');
+                document.getElementById('statsViewScreen').style.animation='none';
+                document.getElementById('statsViewScreen').offsetHeight;
+                document.getElementById('statsViewScreen').style.animation='slideIn .5s cubic-bezier(.175,.885,.32,1.275)';
+                loadStats();
+            }
+        }
+
+        // ============================================================
+        //  🔐 AUTENTICACIÓN
+        // ============================================================
+        function requestPasswordAccess(){
+            passwordAttempts = 0; isLockedOut = false;
+            if(lockTimer) clearTimeout(lockTimer);
+            document.getElementById('inputPassword').value = '';
+            document.getElementById('passwordError').classList.remove('show');
+            document.getElementById('attemptsWarning').textContent = '';
+            document.getElementById('verifyBtn').disabled = false;
+            document.getElementById('verifyBtn').textContent = '🔓 Ingresar';
+            document.getElementById('verifyBtn').style.opacity = '1';
+            showScreen('passwordScreen');
+            setTimeout(()=>document.getElementById('inputPassword').focus(),600);
+        }
+
+        function verifyPassword(){
+            if(isLockedOut){showPasswordError('⏳ Demasiados intentos. Espera 30 segundos.');return;}
+            const input = document.getElementById('inputPassword').value;
+            if(!input){showPasswordError('Por favor ingresa la clave de acceso');return;}
+
+            if(input === ADMIN_PASSWORD){
+                // ✅ CLAVE CORRECTA → Ir al Dashboard
+                passwordAttempts = 0;
+                document.getElementById('passwordError').classList.remove('show');
+                document.getElementById('attemptsWarning').textContent = '';
+                document.getElementById('verifyBtn').textContent = '✅ ¡Acceso Concedido!';
+                document.getElementById('verifyBtn').style.background = 'linear-gradient(135deg, #11998e, #38ef7d)';
+                launchConfetti();
+                setTimeout(()=>{
+                    document.getElementById('verifyBtn').textContent = '🔓 Ingresar';
+                    document.getElementById('verifyBtn').style.background = '';
+                    showScreen('adminDashboard');
+                    updateBadgeCount();
+                },1200);
+            } else {
+                passwordAttempts++;
+                const remaining = MAX_ATTEMPTS - passwordAttempts;
+                showPasswordError(`❌ Clave incorrecta. Te quedan ${remaining} intento${remaining!==1?'s':''}.`);
+                if(passwordAttempts >= MAX_ATTEMPTS){
+                    isLockedOut = true;
+                    document.getElementById('passwordError').textContent = '🔒 Demasiados intentos. Bloqueado por 30 segundos.';
+                    document.getElementById('attemptsWarning').textContent = '';
+                    document.getElementById('verifyBtn').disabled = true;
+                    document.getElementById('verifyBtn').textContent = '🔒 Bloqueado';
+                    document.getElementById('verifyBtn').style.opacity = '0.5';
+                    document.getElementById('inputPassword').disabled = true;
+                    let countdown = 30;
+                    lockTimer = setInterval(()=>{
+                        countdown--;
+                        document.getElementById('passwordError').textContent = `🔒 Bloqueado. Espera ${countdown}s...`;
+                        if(countdown<=0){
+                            clearInterval(lockTimer);
+                            isLockedOut=false;passwordAttempts=0;
+                            document.getElementById('verifyBtn').disabled=false;
+                            document.getElementById('verifyBtn').textContent='🔓 Ingresar';
+                            document.getElementById('verifyBtn').style.opacity='1';
+                            document.getElementById('inputPassword').disabled=false;
+                            document.getElementById('passwordError').classList.remove('show');
+                            document.getElementById('inputPassword').value='';
+                            document.getElementById('inputPassword').focus();
+                        }
+                    },1000);
+                }
+            }
+        }
+
+        function showPasswordError(msg){
+            const el=document.getElementById('passwordError');el.textContent=msg;el.classList.add('show');
+            el.style.animation='none';el.offsetHeight;el.style.animation='shake .5s ease';
+            const w=document.getElementById('attemptsWarning');
+            if(!isLockedOut&&passwordAttempts>0) w.textContent=`⚠️ Intento ${passwordAttempts} de ${MAX_ATTEMPTS}`;
+        }
+
+        function togglePasswordVisibility(){
+            const i=document.getElementById('inputPassword');const b=document.getElementById('toggleBtn');
+            if(i.type==='password'){i.type='text';b.textContent='🙈'}else{i.type='password';b.textContent='👁️'}
+        }
+
+        function logoutAdmin(){
+            passwordAttempts=0;isLockedOut=false;allParticipants=[];
+            if(lockTimer)clearTimeout(lockTimer);
+            document.getElementById('inputPassword').value='';
+            backToStart();
+        }
+
+        function updateBadgeCount(){
+            const badge = document.getElementById('badgeCount');
+            if(badge) badge.textContent = '...';
+        }
+
+        // ============================================================
+        //  QUIZ
+        // ============================================================
+        function startQuiz(){
+            const shuffled=[...allQuestions].sort(()=>Math.random()-.5);
+            selectedQuestions=shuffled.slice(0,2);currentQuestion=0;correctAnswers=0;answered=false;
+            showScreen('questionScreen');loadQuestion();
+        }
+        function loadQuestion(){
+            answered=false;const q=selectedQuestions[currentQuestion];
+            document.getElementById('questionNumber').textContent=`Pregunta ${currentQuestion+1}`;
+            document.getElementById('questionText').textContent=q.question;
+            document.getElementById('progressFill').style.width=(currentQuestion/2*100)+'%';
+            document.getElementById('progressText').textContent=`Pregunta ${currentQuestion+1} de 2`;
+            const oc=document.getElementById('optionsContainer');oc.innerHTML='';
+            const letters=['A','B','C','D'];
+            q.options.forEach((opt,idx)=>{
+                const btn=document.createElement('button');btn.className='option-btn';
+                btn.innerHTML=`<span class="option-letter">${letters[idx]}</span><span>${opt}</span>`;
+                btn.onclick=()=>selectAnswer(idx,btn);oc.appendChild(btn);
+            });
+            document.getElementById('feedbackArea').innerHTML='';
+            document.getElementById('nextBtnArea').style.display='none';
+        }
+        function selectAnswer(idx,btn){
+            if(answered)return;answered=true;
+            const q=selectedQuestions[currentQuestion];
+            const allBtns=document.querySelectorAll('.option-btn');
+            allBtns.forEach(b=>b.classList.add('disabled'));
+            if(idx===q.correct){btn.classList.add('correct');correctAnswers++;
+                document.getElementById('feedbackArea').innerHTML=`<div class="feedback correct">✅ ¡Correcto! 🌟</div>`;
+            }else{btn.classList.add('incorrect');allBtns[q.correct].classList.add('correct');
+                document.getElementById('feedbackArea').innerHTML=`<div class="feedback incorrect">❌ La respuesta correcta era: <strong>${q.options[q.correct]}</strong></div>`;
+            }
+            document.getElementById('progressFill').style.width=((currentQuestion+1)/2*100)+'%';
+            setTimeout(()=>{
+                if(currentQuestion<1){
+                    document.getElementById('nextBtnArea').style.display='block';
+                    document.getElementById('nextBtn').textContent='Siguiente ➡️';
+                    document.getElementById('nextBtn').onclick=nextQuestion;
+                }else{setTimeout(()=>showResult(),1200);}
+            },800);
+        }
+        function nextQuestion(){currentQuestion++;loadQuestion();}
+        function showResult(){
+            if(correctAnswers===2){launchConfetti();setTimeout(()=>showScreen('registerScreen'),500);}
+            else{showScreen('resultScreen');
+                document.getElementById('resultContent').innerHTML=`
+                    <div style="font-size:80px;margin-bottom:15px">😅</div><h2>¡Casi lo logras!</h2><div class="divider"></div>
+                    <p>Obtuviste <span class="highlight-text">${correctAnswers} de 2</span> respuestas correctas.</p>
+                    <p>Necesitas responder <strong>ambas correctamente</strong>. ¡Inténtalo de nuevo!</p>
+                    <div class="btn-row">
+                        <button class="btn btn-primary" onclick="startQuiz()">🔄 ¡Intentar de Nuevo!</button>
+                        <button class="btn btn-warning btn-small" onclick="requestPasswordAccess()">🔐 Panel Admin</button>
+                    </div>`;
+            }
+        }
+
+        // ============================================================
+        //  REGISTRO
+        // ============================================================
+        async function registerParticipant(){
+            const name=document.getElementById('inputName').value.trim();
+            const phone=document.getElementById('inputPhone').value.trim();
+            let valid=true;
+            if(name.length<3){document.getElementById('nameError').classList.add('show');valid=false}
+            else{document.getElementById('nameError').classList.remove('show')}
+            const phoneRegex=/^[\d\s\-\+\(\)]{7,15}$/;
+            if(!phoneRegex.test(phone)){document.getElementById('phoneError').classList.add('show');valid=false}
+            else{document.getElementById('phoneError').classList.remove('show')}
+            if(!valid)return;
+
+            document.getElementById('registerBtn').style.display='none';
+            document.getElementById('registerLoading').style.display='block';
+
+            const participant={name,phone,date:new Date().toLocaleString('es-ES'),
+                timestamp:Date.now(),source:firebaseReady?'firebase_cloud':'local_fallback'};
+
+            try{
+                await DB.save(participant);launchConfetti();
+                showScreen('resultScreen');
+                document.getElementById('resultContent').innerHTML=`
+                    <div class="trophy-container"><div class="trophy-glow"></div><div class="success-animation">🎊</div></div>
+                    <h2>¡Registro Exitoso!</h2><div class="divider"></div>
+                    <p>¡Felicidades, <span class="highlight-text">${name}</span>!</p>
+                    <p>Tu número <strong>${phone}</strong> ha sido registrado ${firebaseReady?'en la nube ☁️':'localmente'}.</p>
+                    <p style="margin-top:10px">Ya participas en el 🏆 <span class="highlight-text">Sorteo Final</span> 🏆</p>
+                    <p style="font-size:.9em;opacity:.7;margin-top:5px">📅 ${participant.date}</p>
+                    <div class="btn-row">
+                        <button class="btn btn-primary" onclick="startQuiz()">🔄 Jugar de Nuevo</button>
+                        <button class="btn btn-warning btn-small" onclick="requestPasswordAccess()">🔐 Panel Admin</button>
+                    </div>`;
+            }catch(e){alert('Error al guardar. Intenta de nuevo.');}
+
+            document.getElementById('registerBtn').style.display='inline-block';
+            document.getElementById('registerLoading').style.display='none';
+            document.getElementById('inputName').value='';
+            document.getElementById('inputPhone').value='';
+        }
+
+        // ============================================================
+        //  PARTICIPANTES
+        // ============================================================
+        async function refreshParticipants(){
+            document.getElementById('loadingParticipants').style.display='block';
+            document.getElementById('refreshBtn').disabled=true;
+            try{
+                allParticipants = await DB.getAll();
+                renderParticipantsList(allParticipants);
+            }catch(e){document.getElementById('participantsList').innerHTML='<div class="no-participants">Error al cargar</div>';}
+            document.getElementById('loadingParticipants').style.display='none';
+            document.getElementById('refreshBtn').disabled=false;
+        }
+
+        function renderParticipantsList(list){
+            document.getElementById('participantCount').textContent=`${list.length} participante${list.length!==1?'s':''} registrado${list.length!==1?'s':''} ☁️`;
+            const el=document.getElementById('participantsList');
+            if(list.length===0){el.innerHTML='<div class="no-participants">No hay participantes aún 🚀</div>';return;}
+            el.innerHTML='';
+            list.forEach((p,i)=>{
+                const item=document.createElement('div');item.className='participant-item';
+                const ci = p.source==='firebase_cloud'?'☁️':'💻';
+                item.innerHTML=`<div class="p-number">${i+1}</div><div class="p-info">
+                    <div class="p-name">${ci} ${p.name}</div><div class="p-phone">📱 ${p.phone}</div>
+                    <div class="p-date">📅 ${p.date}</div></div>`;
+                el.appendChild(item);
+            });
+            updateBadge();
+        }
+
+        function updateBadge(){
+            const badge=document.getElementById('badgeCount');
+            if(badge)badge.textContent=allParticipants.length+' registrados';
+        }
+
+        // ============================================================
+        //  🔍 BÚSQUEDA
+        // ============================================================
+        async function searchParticipant(){
+            const query=document.getElementById('searchInput').value.trim().toLowerCase();
+            const results=document.getElementById('searchResults');
+
+            if(!query){results.innerHTML='<div class="no-participants">Escribe para comenzar a buscar...</div>';return;}
+
+            if(allParticipants.length===0){allParticipants=await DB.getAll();}
+
+            const filtered=allParticipants.filter(p=>
+                p.name.toLowerCase().includes(query) || p.phone.includes(query)
+            );
+
+            if(filtered.length===0){
+                results.innerHTML=`<div class="no-participants">No se encontraron resultados para "<strong>${query}</strong>"</div>`;
+            }else{
+                results.innerHTML='';
+                filtered.forEach((p,i)=>{
+                    const item=document.createElement('div');item.className='participant-item';
+                    const ci = p.source==='firebase_cloud'?'☁️':'💻';
+                    item.innerHTML=`<div class="p-number">${i+1}</div><div class="p-info">
+                        <div class="p-name">${ci} ${p.name}</div><div class="p-phone">📱 ${p.phone}</div>
+                        <div class="p-date">📅 ${p.date}</div></div>`;
+                    results.appendChild(item);
+                });
+                results.innerHTML=`<p style="color:rgba(255,255,255,.6);font-size:.85em;margin-bottom:10px;text-align:center">
+                    ${filtered.length} resultado${filtered.length!==1?'s':''} para "${query}"</p>`+results.innerHTML;
+            }
+        }
+
+        // ============================================================
+        //  📊 ESTADÍSTICAS
+        // ============================================================
+        async function loadStats(){
+            if(allParticipants.length===0) allParticipants=await DB.getAll();
+
+            document.getElementById('statTotal').textContent=allParticipants.length;
+
+            const today=new Date().toLocaleDateString('es-ES');
+            const todayCount=allParticipants.filter(p=>p.date.includes(today)).length;
+            document.getElementById('statToday').textContent=todayCount;
+
+            const cloudCount=allParticipants.filter(p=>p.source==='firebase_cloud').length;
+            document.getElementById('statCloud').textContent=cloudCount;
+
+            const localCount=allParticipants.filter(p=>p.source==='local_fallback').length;
+            document.getElementById('statLocal').textContent=localCount;
+
+            // Últimos 5
+            const recent=document.getElementById('statRecentList');
+            const last5=allParticipants.slice(0,5);
+            if(last5.length===0){recent.innerHTML='<div class="no-participants">Sin registros aún</div>';return;}
+            recent.innerHTML='';
+            last5.forEach((p,i)=>{
+                const item=document.createElement('div');item.className='participant-item';
+                const ci = p.source==='firebase_cloud'?'☁️':'💻';
+                item.innerHTML=`<div class="p-number">${i+1}</div><div class="p-info">
+                    <div class="p-name">${ci} ${p.name}</div><div class="p-phone">📱 ${p.phone}</div>
+                    <div class="p-date">📅 ${p.date}</div></div>`;
+                recent.appendChild(item);
+            });
+        }
+
+        // ============================================================
+        //  EXPORTAR
+        // ============================================================
+        function exportCSV(){
+            if(allParticipants.length===0){
+                // Intentar cargar primero
+                DB.getAll().then(list=>{
+                    if(list.length===0){alert('No hay participantes para exportar');return;}
+                    doExportCSV(list);
+                });
+            }else{doExportCSV(allParticipants);}
+        }
+
+        function doExportCSV(list){
+            let csv='Nombre,Teléfono,Fuente,Fecha\n';
+            list.forEach(p=>{csv+=`"${p.name}","${p.phone}","${p.source}","${p.date}"\n`});
+            const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+            const url=URL.createObjectURL(blob);
+            const a=document.createElement('a');a.href=url;
+            a.download=`participantes_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();URL.revokeObjectURL(url);
+        }
+
+        function copyList(){
+            const list=allParticipants.length>0?allParticipants:null;
+            if(!list){
+                DB.getAll().then(l=>{
+                    if(l.length===0){alert('No hay participantes');return;}
+                    doCopyList(l);
+                });
+                return;
+            }
+            doCopyList(list);
+        }
+
+        function doCopyList(list){
+            let text='🏆 LISTA DE PARTICIPANTES - SORTEO 🏆\n'+'═'.repeat(40)+'\n';
+            list.forEach((p,i)=>{text+=`${i+1}. ${p.name} | 📱 ${p.phone} | 📅 ${p.date}\n`});
+            text+='═'.repeat(40)+`\nTotal: ${list.length} participantes`;
+            navigator.clipboard.writeText(text).then(()=>alert('¡Lista copiada! 📋'))
+                .catch(()=>{const ta=document.createElement('textarea');ta.value=text;
+                document.body.appendChild(ta);ta.select();document.execCommand('copy');
+                document.body.removeChild(ta);alert('¡Lista copiada! 📋')});
+        }
+
+        async function clearAllData(){
+            if(!confirm('⚠️ ¿Borrar TODOS los participantes? No se puede deshacer.'))return;
+            if(!confirm('⚠️ CONFIRMAR: Se eliminarán todos los registros.'))return;
+            try{
+                await DB.clearAll();allParticipants=[];
+                alert('✅ Todos los datos eliminados');
+                showSubScreen('dashboard');
+            }catch(e){alert('Error al borrar');}
+        }
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        createParticles();createStars();
+    </script>
+</body>
+</html>
